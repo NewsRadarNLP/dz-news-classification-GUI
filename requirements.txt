@@ -1,0 +1,11 @@
+streamlit
+scikit-learn
+numpy
+scipy
+tensorflow
+torch
+transformers
+sentencepiece
+fastapi
+uvicorn[standard]
+requests
