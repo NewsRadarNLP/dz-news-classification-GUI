@@ -1,35 +1,44 @@
-import torch
-from transformers import AutoTokenizer, AutoModelForSequenceClassification
-from scipy.special import softmax
-import numpy as np
+# inference/xlm_roberta.py
+import requests
 
-DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
-MODEL_ID = "aurelius2023/xlm-roberta-algerian-misinformation"
+# URL of your local FastAPI server
+SERVER_URL = "http://127.0.0.1:8000/predict"
 
+# Optional: consistent label mapping (same as server)
 LABEL_MAP = {
-    "LABEL_0": "FALSE",
+    "LABEL_0": "FAKE",
     "LABEL_1": "MISLEADING",
     "LABEL_2": "NON-NEWS",
     "LABEL_3": "REAL",
     "LABEL_4": "SATIRE"
 }
 
-# Load model once
-tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
-model = AutoModelForSequenceClassification.from_pretrained(MODEL_ID)
-model.to(DEVICE)
-model.eval()
-
-def predict_xlm_roberta_large(text: str):
-    inputs = tokenizer(text, return_tensors="pt", truncation=True, padding=True, max_length=128)
-    inputs = {k: v.to(DEVICE) for k, v in inputs.items()}
-    with torch.no_grad():
-        outputs = model(**inputs)
-    logits = outputs.logits.cpu().numpy()[0]
-    probs = softmax(logits)
-    id2label = model.config.id2label
-    top_label = id2label[int(np.argmax(probs))]
-    return {
-        "label": LABEL_MAP.get(top_label, top_label),
-        "probabilities": {LABEL_MAP.get(id2label[i], id2label[i]): float(probs[i]) for i in range(len(probs))}
+def predict_xlm_roberta(text: str):
+    """
+    Sends a POST request to the local FastAPI server (/predict)
+    and returns mapped labels and probabilities.
+    """
+    payload = {
+        "text": text,
+        "model_name": "xlmroberta"  # this must match your server.py
     }
+
+    try:
+        response = requests.post(SERVER_URL, json=payload, timeout=60)
+        if response.status_code == 200:
+            result = response.json()
+
+            # Map labels to LABEL_MAP if needed
+            if "label" in result and "probabilities" in result:
+                mapped_probs = {
+                    LABEL_MAP.get(k, k): float(v) for k, v in result["probabilities"].items()
+                }
+                top_label = LABEL_MAP.get(result["label"], result["label"])
+                return {
+                    "label": top_label,
+                    "probabilities": mapped_probs
+                }
+        return {"label": "Error", "probabilities": {}}
+
+    except Exception as e:
+        return {"label": "Error", "probabilities": {}}

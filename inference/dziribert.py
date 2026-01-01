@@ -16,7 +16,6 @@ def load_dziribert():
     model.eval()
     return tokenizer, model
 
-
 def predict_dziribert(text: str):
     tokenizer, model = load_dziribert()
 
@@ -36,8 +35,8 @@ def predict_dziribert(text: str):
     logits = outputs.logits.cpu().numpy()[0]
     probs = softmax(logits)
 
-    # IMPORTANT: use model config labels
-    id2label = model.config.id2label
+    # Use the mapping we defined above
+    id2label = {0: "FAKE", 1: "REAL", 2: "NON-NEWS", 3: "MISLEADING", 4: "SATIRE"}
 
     return {
         "label": id2label[int(np.argmax(probs))],

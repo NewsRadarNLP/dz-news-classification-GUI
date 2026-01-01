@@ -6,7 +6,7 @@ import numpy as np
 
 MODEL_ID = "itssmayaaalol/CNN_Fake_News_Detection"
 MAX_LEN = 100
-CLASS_NAMES = ["FALSE", "MISLEADING", "NON-NEWS", "REAL", "SATIRE"]
+CLASS_NAMES = ["FAKE", "MISLEADING", "NON-NEWS", "REAL", "SATIRE"]
 
 # Load model
 model_path = hf_hub_download(repo_id=MODEL_ID, filename="M2_2.1_CNN_best.h5")

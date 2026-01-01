@@ -6,7 +6,7 @@ from huggingface_hub import hf_hub_download
 from scipy.sparse import hstack, csr_matrix
 
 REPO_ID = "Kenny-lalek/algerian-darija-misinformation-lr"
-CLASSES = ['F', 'R', 'N', 'M', 'S']
+CLASSES = ['FAKE', 'REAL', 'NON-NEWS', 'MISLEADING', 'SATIRE']
 
 
 @st.cache_resource

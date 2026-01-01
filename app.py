@@ -3,24 +3,6 @@ import streamlit as st
 from inference.classical import predict_classical
 from inference.transformer import predict_transformer
 from inference.neural import predict_neural
-import requests
-
-# Replace with your deployed backend URL
-API_URL_LARGE = "http://localhost:8000/predict/xlm-large"  # Or deployed Render/Cloud URL
-API_URL_BASE = "http://localhost:8000/predict/xlm-base"  # Or deployed Render/Cloud URL
-def predict_xlm_roberta_large_api(text: str):
-    response = requests.post(API_URL_LARGE, json={"text": text})
-    if response.status_code == 200:
-        return response.json()
-    else:
-        return {"label": "Error", "probabilities": {}}
-
-def predict_xlm_roberta_api(text: str):
-    response = requests.post(API_URL_BASE, json={"text": text})
-    if response.status_code == 200:
-        return response.json()
-    else:
-        return {"label": "Error", "probabilities": {}}
 
 
 st.set_page_config(
@@ -89,11 +71,7 @@ if st.button("Analyze"):
                 result = predict_neural(model_name, text)
 
             else:  # Transformer
-                if model_name == "XLM-RoBERTa-large":
-                    result = predict_xlm_roberta_large_api(text)
-                elif model_name == "XLM-RoBERTa":
-                    result = predict_xlm_roberta_api(text)
-                else:
+                if model_family == "Transformer":
                     result = predict_transformer(model_name, text)
 
         # =====================
